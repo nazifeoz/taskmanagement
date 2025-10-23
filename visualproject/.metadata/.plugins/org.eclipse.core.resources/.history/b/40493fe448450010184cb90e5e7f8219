@@ -1,0 +1,76 @@
+package pack2;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import pack1.DatabaseConnection;
+
+public class TaskOperations {
+    
+    // Yeni görev ekleme
+    public static boolean addTask(Task task) {
+        // Önce bu kullanıcı için sonraki task_number'ı bulalım
+        String getNextNumber = "SELECT COALESCE(MAX(task_number), 0) + 1 FROM tasks WHERE user_id = ?";
+        String insertQuery = "INSERT INTO tasks (task_number, user_id, title, description, status) VALUES (?, ?, ?, ?, ?)";
+        
+        Connection conn = null;
+        try {
+            conn = DatabaseConnection.getConnection();
+            conn.setAutoCommit(false); // Transaction başlat
+            
+            // Sonraki task number'ı al
+            int nextTaskNumber;
+            try (PreparedStatement pst = conn.prepareStatement(getNextNumber)) {
+                pst.setInt(1, task.getUserId());
+                ResultSet rs = pst.executeQuery();
+                rs.next();
+                nextTaskNumber = rs.getInt(1);
+            }
+            
+            // Yeni görevi ekle
+            try (PreparedStatement pst = conn.prepareStatement(insertQuery)) {
+                pst.setInt(1, nextTaskNumber);
+                pst.setInt(2, task.getUserId());
+                pst.setString(3, task.getTitle());
+                pst.setString(4, task.getDescription());
+                pst.setString(5, task.getStatus());
+                
+                int affected = pst.executeUpdate();
+                
+                if (affected > 0) {
+                    task.setTaskNumber(nextTaskNumber);
+                    conn.commit();
+                    return true;
+                }
+            }
+            
+            conn.rollback();
+            return false;
+            
+        } catch (SQLException e) {
+            if (conn != null) {
+                try {
+                    conn.rollback();
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                }
+            }
+            e.printStackTrace();
+            return false;
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+    
+    // ... existing code ...
+}
