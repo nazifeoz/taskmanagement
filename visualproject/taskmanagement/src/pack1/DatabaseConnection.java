@@ -5,9 +5,9 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class DatabaseConnection {
-    private static final String URL = "jdbc:mysql://localhost:3306/taskmanagement";
+    private static final String URL = "jdbc:mysql:///taskmanagement";
     private static final String USERNAME = "root";
-    private static final String PASSWORD = "Gazanfer3.5"; // MySQL şifrenizi buraya yazın
+    private static final String PASSWORD = ""
     
     private static Connection connection = null;
     
@@ -33,4 +33,5 @@ public class DatabaseConnection {
             e.printStackTrace();
         }
     }
+
 } 
