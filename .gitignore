@@ -1,0 +1,28 @@
+# Java & IntelliJ / Eclipse
+*.class
+*.jar
+*.war
+*.ear
+*.iml
+*.log
+*.zip
+
+# build output
+/bin/
+/target/
+/out/
+
+# IDE specific files
+.idea/
+/.vscode/
+/.settings/
+/.metadata/
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Gradle & Maven
+.gradle/
+/mvnw
+mvnw.cmd
